@@ -16,6 +16,7 @@ use alloy_sol_types::SolValue;
 use anyhow::{anyhow, bail, Context, Result};
 use futures::{stream, StreamExt};
 use kona_genesis::RollupConfig;
+use kona_interop::DependencySet;
 use kona_host::single::SingleChainHost;
 use kona_protocol::L2BlockInfo;
 use kona_registry::L1_CONFIGS;
@@ -40,6 +41,8 @@ pub struct OPSuccinctDataFetcher {
     pub rollup_config: Option<RollupConfig>,
     pub rollup_config_path: Option<PathBuf>,
     pub l1_config_path: Option<PathBuf>,
+    pub depset: Option<DependencySet>,
+    pub depset_path: Option<PathBuf>,
 }
 
 impl Default for OPSuccinctDataFetcher {
@@ -130,6 +133,8 @@ impl OPSuccinctDataFetcher {
             rollup_config: None,
             rollup_config_path: None,
             l1_config_path: None,
+            depset: None,
+            depset_path: None,
         }
     }
 
@@ -144,6 +149,17 @@ impl OPSuccinctDataFetcher {
 
         let (rollup_config, rollup_config_path) =
             Self::fetch_and_save_rollup_config(&rpc_config).await?;
+
+        // Read extra configuration if SUPER_ROOT env var is set to true.
+        let mut depset = None;
+        let mut depset_path = None;
+        let super_root = env::var("SUPER_ROOT").unwrap_or("false".to_string());
+        if matches!(super_root.to_lowercase().as_str(), "true" | "yes" | "y" | "1") {
+            (depset, depset_path) = {
+                let (d, dp) = Self::fetch_and_save_depset_config(&rpc_config).await?;
+                (Some(d), Some(dp))
+            };
+        }
 
         // Add warning if the chain is pre-Holocene, as derivation is significantly slower.
         let unix_timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
@@ -161,6 +177,8 @@ impl OPSuccinctDataFetcher {
             rollup_config: Some(rollup_config),
             rollup_config_path: Some(rollup_config_path),
             l1_config_path: Some(l1_config_path),
+            depset,
+            depset_path,
         })
     }
 
@@ -359,6 +377,20 @@ impl OPSuccinctDataFetcher {
         fs::write(&l1_config_path, l1_config_str)?;
 
         Ok(l1_config_path)
+    }
+
+    async fn fetch_and_save_depset_config(
+        rpc_config: &RPCConfig,
+    ) -> Result<(DependencySet, PathBuf)> {
+        let depset: DependencySet =
+            Self::fetch_rpc_data(&rpc_config.l2_node_rpc, "optimism_dependencySet", vec![]).await?;
+
+        // TODO: only supports one depset at a time
+        let depset_config_path = PathBuf::from("configs/depset.json");
+        let rollup_config_str = serde_json::to_string_pretty(&depset)?;
+        fs::write(&depset_config_path, rollup_config_str)?;
+
+        Ok((depset, depset_config_path))
     }
 
     async fn fetch_rpc_data<T>(url: &Url, method: &str, params: Vec<Value>) -> Result<T>

@@ -12,7 +12,6 @@ import {
     GameType,
     Hash,
     LibClock,
-    Proposal,
     Timestamp
 } from "src/dispute/lib/Types.sol";
 import {
@@ -30,7 +29,7 @@ import {
     UnexpectedRootClaim
 } from "src/dispute/lib/Errors.sol";
 import "src/fp/lib/Errors.sol";
-import {AggregationOutputs, SUPER_OP_SUCCINCT_FAULT_DISPUTE_GAME_TYPE} from "src/lib/Types.sol";
+import {AggregationOutputs, OP_SUCCINCT_SUPER_FAULT_DISPUTE_GAME_TYPE} from "src/lib/Types.sol";
 
 // Interfaces
 import {ISemver} from "interfaces/universal/ISemver.sol";
@@ -42,9 +41,19 @@ import {IAnchorStateRegistry} from "interfaces/dispute/IAnchorStateRegistry.sol"
 // Contracts
 import {AccessManager} from "src/fp/AccessManager.sol";
 
-/// @title SuperOPSuccinctFaultDisputeGame
+/// @notice Represents an L2 root and the L2 sequence number at which it was generated.
+/// @dev TODO: Use the Proposal type in the optimism monorepo
+/// @custom:field root The output root.
+/// @custom:field l2SequenceNumber The L2 Sequence Number ( e.g. block number / timestamp) at which the root was
+/// generated.
+struct Proposal {
+    Hash root;
+    uint256 l2SequenceNumber;
+}
+
+/// @title OPSuccinctSuperFaultDisputeGame
 /// @notice An implementation of the `IFaultDisputeGame` interface.
-contract SuperOPSuccinctFaultDisputeGame is Clone, ISemver, IDisputeGame {
+contract OPSuccinctSuperFaultDisputeGame is Clone, ISemver, IDisputeGame {
     ////////////////////////////////////////////////////////////////
     //                         Enums                              //
     ////////////////////////////////////////////////////////////////
@@ -188,7 +197,7 @@ contract SuperOPSuccinctFaultDisputeGame is Clone, ISemver, IDisputeGame {
         AccessManager _accessManager
     ) {
         // Set up initial game state.
-        GAME_TYPE = GameType.wrap(SUPER_OP_SUCCINCT_FAULT_DISPUTE_GAME_TYPE);
+        GAME_TYPE = GameType.wrap(OP_SUCCINCT_SUPER_FAULT_DISPUTE_GAME_TYPE);
         MAX_CHALLENGE_DURATION = _maxChallengeDuration;
         MAX_PROVE_DURATION = _maxProveDuration;
         DISPUTE_GAME_FACTORY = _disputeGameFactory;
@@ -265,8 +274,8 @@ contract SuperOPSuccinctFaultDisputeGame is Clone, ISemver, IDisputeGame {
             }
 
             startingProposal = Proposal({
-                l2SequenceNumber: SuperOPSuccinctFaultDisputeGame(address(proxy)).l2SequenceNumber(),
-                root: Hash.wrap(SuperOPSuccinctFaultDisputeGame(address(proxy)).rootClaim().raw())
+                l2SequenceNumber: OPSuccinctSuperFaultDisputeGame(address(proxy)).l2SequenceNumber(),
+                root: Hash.wrap(OPSuccinctSuperFaultDisputeGame(address(proxy)).rootClaim().raw())
             });
 
             // INVARIANT: The parent game must be a valid game.
@@ -310,6 +319,12 @@ contract SuperOPSuccinctFaultDisputeGame is Clone, ISemver, IDisputeGame {
     /// @notice The L2 sequence number for which this game is proposing a super root.
     function l2SequenceNumber() public pure returns (uint256 l2SequenceNumber_) {
         l2SequenceNumber_ = _getArgUint256(0x54);
+    }
+
+    /// @notice The L2 sequence number for which this game is proposing a super root.
+    ///    This returns the sequence number to satisfy the IDisputeGame interface.
+    function l2BlockNumber() public pure returns (uint256 l2BlockNumber_) {
+        l2BlockNumber_ = l2SequenceNumber();
     }
 
     /// @notice The parent index of the game.

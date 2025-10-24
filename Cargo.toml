@@ -94,6 +94,7 @@ kona-rpc = { git = "https://github.com/op-rs/kona", tag = "kona-client/v1.1.3", 
 kona-protocol = { git = "https://github.com/op-rs/kona", tag = "kona-client/v1.1.3", default-features = false }
 kona-registry = { git = "https://github.com/op-rs/kona", tag = "kona-client/v1.1.3", default-features = false }
 kona-genesis = { git = "https://github.com/op-rs/kona", tag = "kona-client/v1.1.3", default-features = false }
+kona-interop = { git = "https://github.com/op-rs/kona", tag = "kona-client/v1.1.3", default-features = false }
 
 # hana
 hana-blobstream = { git = "https://github.com/celestiaorg/hana", tag = "v1.2.0-mocha" }

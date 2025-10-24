@@ -36,6 +36,10 @@ name = "fetch-fault-dispute-game-config"
 path = "bin/fetch_fault_dispute_game_config.rs"
 
 [[bin]]
+name = "fetch-super-fault-dispute-game-config"
+path = "bin/fetch_super_fault_dispute_game_config.rs"
+
+[[bin]]
 name = "gen-sp1-test-artifacts"
 path = "bin/gen_sp1_test_artifacts.rs"
 

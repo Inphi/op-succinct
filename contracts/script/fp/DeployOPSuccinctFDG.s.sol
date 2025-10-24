@@ -23,6 +23,7 @@ import {SuperchainConfig} from "src/L1/SuperchainConfig.sol";
 import {DisputeGameFactory} from "src/dispute/DisputeGameFactory.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {OPSuccinctFaultDisputeGame} from "../../src/fp/OPSuccinctFaultDisputeGame.sol";
+import {OPSuccinctSuperFaultDisputeGame} from "../../src/fp/OPSuccinctSuperFaultDisputeGame.sol";
 import {SP1MockVerifier} from "@sp1-contracts/src/SP1MockVerifier.sol";
 
 // Utils
@@ -101,6 +102,9 @@ contract DeployOPSuccinctFDG is Script, Utils {
         OPSuccinctFaultDisputeGame gameImpl =
             deployGameImplementation(config, factory, sp1Config, registry, accessManager);
 
+        OPSuccinctSuperFaultDisputeGame superGameImpl =
+            deploySuperGameImplementation(config, factory, sp1Config, registry, accessManager);
+
         // Set initial bond and implementation in factory.
         factory.setInitBond(gameType, config.initialBondWei);
         factory.setImplementation(gameType, IDisputeGame(address(gameImpl)));
@@ -136,6 +140,28 @@ contract DeployOPSuccinctFDG is Script, Utils {
             config.challengerBondWei,
             IAnchorStateRegistry(address(registry)),
             accessManager
+        );
+    }
+
+    function deploySuperGameImplementation(
+        FDGConfig memory config,
+        DisputeGameFactory factory,
+        SP1Config memory sp1Config,
+        AnchorStateRegistry registry,
+        AccessManager accessManager
+    ) internal returns (OPSuccinctSuperFaultDisputeGame) {
+        return new OPSuccinctSuperFaultDisputeGame(
+            Duration.wrap(uint64(config.maxChallengeDuration)),
+            Duration.wrap(uint64(config.maxProveDuration)),
+            IDisputeGameFactory(address(factory)),
+            ISP1Verifier(sp1Config.verifierAddress),
+            sp1Config.rollupConfigHash,
+            sp1Config.aggregationVkey,
+            sp1Config.rangeVkeyCommitment,
+            config.challengerBondWei,
+            IAnchorStateRegistry(address(registry)),
+            accessManager
+            // TODO(inphi): include interop config
         );
     }
 

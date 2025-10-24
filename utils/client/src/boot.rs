@@ -4,6 +4,7 @@
 use alloy_primitives::B256;
 use alloy_sol_types::sol;
 use kona_genesis::RollupConfig;
+use kona_interop::DependencySet;
 use kona_proof::BootInfo;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -22,6 +23,21 @@ pub fn hash_rollup_config(config: &RollupConfig) -> B256 {
 
     // Hash the serialized config
     hasher.update(serialized_config.as_bytes());
+
+    // Finalize and convert to B256
+    let hash = hasher.finalize();
+    B256::from_slice(hash.as_slice())
+}
+
+/// Hash the serialized dependency set using SHA256.
+pub fn hash_depset(depset: &DependencySet) -> B256 {
+    let serialized_depset = serde_json::to_string_pretty(depset).unwrap();
+
+    // Create a SHA256 hasher
+    let mut hasher = Sha256::new();
+
+    // Hash the serialized depset
+    hasher.update(serialized_depset.as_bytes());
 
     // Finalize and convert to B256
     let hash = hasher.finalize();

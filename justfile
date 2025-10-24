@@ -55,17 +55,28 @@ upgrade-l2oo l1_rpc admin_pk etherscan_api_key="":
   cd contracts && forge script script/validity/OPSuccinctUpgrader.s.sol:OPSuccinctUpgrader  --rpc-url $L1_RPC --private-key $ADMIN_PK $VERIFY --broadcast --slow
 
 # Deploy OPSuccinct FDG contracts
-deploy-fdg-contracts env_file=".env" *features='':
+deploy-fdg-contracts env_file=".env" super_root='false' *features='':
     #!/usr/bin/env bash
     set -euo pipefail
     
     # First fetch FDG config using the env file
     echo "Fetching Fault Dispute Game configuration..."
-    if [ -z "{{features}}" ]; then
-        RUST_LOG=info cargo run --bin fetch-fault-dispute-game-config --release -- --env-file {{env_file}}
+
+    if {{super_root}} = "true" ]; then
+        echo "Using super root feature for fault dispute game config"
+        if [ -z "{{features}}" ]; then
+            RUST_LOG=info cargo run --bin fetch-super-fault-dispute-game-config --release -- --env-file {{env_file}}
+        else
+            echo "Fetching super fault dispute game config with features: {{features}}"
+            RUST_LOG=info cargo run --bin fetch-super-fault-dispute-game-config --release --features {{features}} -- --env-file {{env_file}}
+        fi
     else
-        echo "Fetching fault dispute game config with features: {{features}}"
-        RUST_LOG=info cargo run --bin fetch-fault-dispute-game-config --release --features {{features}} -- --env-file {{env_file}}
+        if [ -z "{{features}}" ]; then
+            RUST_LOG=info cargo run --bin fetch-fault-dispute-game-config --release -- --env-file {{env_file}}
+        else
+            echo "Fetching fault dispute game config with features: {{features}}"
+            RUST_LOG=info cargo run --bin fetch-fault-dispute-game-config --release --features {{features}} -- --env-file {{env_file}}
+        fi
     fi
     
     # Load environment variables from project root

@@ -1,7 +1,7 @@
 use alloy_primitives::{hex, Address};
 use alloy_signer_local::PrivateKeySigner;
 use anyhow::Result;
-use op_succinct_client_utils::{boot::hash_rollup_config, types::u32_to_u8};
+use op_succinct_client_utils::{boot::{hash_rollup_config, hash_depset}, types::u32_to_u8};
 use op_succinct_elfs::AGGREGATION_ELF;
 use op_succinct_host_utils::fetcher::OPSuccinctDataFetcher;
 use op_succinct_proof_utils::get_range_elf_embedded;
@@ -17,6 +17,7 @@ pub const TWO_WEEKS_IN_SECONDS: u64 = 14 * 24 * 60 * 60;
 #[derive(Debug, Clone)]
 pub struct SharedConfigData {
     pub rollup_config_hash: String,
+    pub depset_hash: String,
     pub aggregation_vkey: String,
     pub range_vkey_commitment: String,
     pub verifier_address: String,
@@ -82,6 +83,12 @@ pub async fn get_shared_config_data() -> Result<SharedConfigData> {
     let rollup_config = data_fetcher.rollup_config.as_ref().unwrap();
     let rollup_config_hash = format!("0x{:x}", hash_rollup_config(rollup_config));
 
+    let mut depset_hash = String::new();
+    if data_fetcher.depset.is_some() {
+        let depset = data_fetcher.depset.as_ref().unwrap();
+        depset_hash = format!("0x{:x}", hash_depset(depset));
+    }
+
     // Calculate verification keys.
     let prover = ProverClient::builder().cpu().build();
     let (_, agg_vkey) = prover.setup(AGGREGATION_ELF);
@@ -92,6 +99,7 @@ pub async fn get_shared_config_data() -> Result<SharedConfigData> {
 
     Ok(SharedConfigData {
         rollup_config_hash,
+        depset_hash,
         aggregation_vkey,
         range_vkey_commitment,
         verifier_address,

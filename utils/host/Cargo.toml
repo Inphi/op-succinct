@@ -25,6 +25,7 @@ op-alloy-network.workspace = true
 kona-derive.workspace = true
 kona-genesis.workspace = true
 kona-host.workspace = true
+kona-interop.workspace = true
 kona-preimage.workspace = true
 kona-proof.workspace = true
 kona-protocol.workspace = true

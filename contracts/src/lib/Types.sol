@@ -7,7 +7,7 @@ uint32 constant OP_SUCCINCT_FAULT_DISPUTE_GAME_TYPE = 42;
 
 // The game type for the Super OP Succinct Fault Dispute Game.
 // Eventually will be enshrined in the game type enum.
-uint32 constant OP_SUCCINCT_FAULT_DISPUTE_GAME_TYPE = 43;
+uint32 constant OP_SUCCINCT_SUPER_FAULT_DISPUTE_GAME_TYPE = 43;
 
 /// @notice The public values committed to for an OP Succinct aggregation program.
 struct AggregationOutputs {
