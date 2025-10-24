@@ -1,6 +1,6 @@
 use std::{env, sync::Arc};
 
-use alloy_eips::{BlockId, BlockNumberOrTag};
+use alloy_eips::BlockId;
 use anyhow::Result;
 use fault_proof::config::SuperFaultDisputeGameConfig;
 use op_succinct_host_utils::{
